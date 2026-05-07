@@ -567,7 +567,7 @@
                     <li><strong>Estadia:</strong> efetivar o check-in e check-out, vinculando o hóspede a um quarto real. Bloqueado em caso de ordens de limpeza em andamento.</li>
                     <li><strong>Ordem de Limpeza:</strong> gestão e delegação da limpeza de quartos entre funcionários.</li>
                 </ul>
-                <p style="margin-top: 1rem; color: #0f6b5f;"><strong>Foco da Apresentação:</strong> Processo de Realizar Reserva.</p>
+                <p style="margin-top: 1rem; color: #0f6b5f;"><strong>Foco da Apresentação:</strong> Processos de Negócio</p>
             </div>
         </div>
 
@@ -580,73 +580,37 @@
                 <div class="slide-number">01</div>
             </div>
             <div class="slide-body">
-                <p class="event-excerpt"><strong>Detalhes da Reserva:</strong> O processo de reserva vincula um hóspede a uma data prevista de entrada e saída. A efetivação exige checagem na tabela de quartos, verificação de conflitos de datas e capacidade máxima de pessoas.</p>
+                <p class="event-excerpt"><strong>Detalhes da Reserva:</strong> O processo vincula um hóspede a um período e tipo de quarto. A validação consulta o banco para garantir a integridade das regras de negócio.</p>
 
                 <div class="subfunc-container" style="margin-bottom: 1.5rem; display: inline-flex; gap: 0.5rem; justify-content: center; width: 100%;">
                     <span class="subfunc-label">Tabelas de Apoio:</span>
-                    <button class="subfunc-btn" onclick="openTableLightbox('table-hospedes')">
-                        🔍 Visualizar Tabela: hospedes
-                    </button>
-                    <button class="subfunc-btn" onclick="openTableLightbox('table-tipo-quarto')">
-                        🔍 Visualizar Tabela: tipos_de_quartos
-                    </button>
+                    <button class="subfunc-btn" onclick="openTableLightbox('table-hospedes')">🔍 hospedes</button>
+                    <button class="subfunc-btn" onclick="openTableLightbox('table-tipo-quarto')">🔍 tipos_de_quartos</button>
                 </div>
 
-                <div class="grid-layout" style="grid-template-columns: 1fr; max-width: 800px; margin: 0 auto;">
-                    <div class="col-left">
-                        <div class="data-box" style="border-radius: 12px; border: 1px solid #e2e8f0;">
-                            <h3 style="margin: 0 0 0.8rem 0; color: #0f6b5f;">📋 Tabela: reservas</h3>
-                            <table class="data-table">
-                                <thead>
-                                    <tr>
-                                        <th>id</th>
-                                        <th>hospede_id</th>
-                                        <th>tipo_de_quarto_id</th>
-                                        <th>entrada_acomodacao</th>
-                                        <th>saida_acomodacao</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>1</td>
-                                        <td>2</td>
-                                        <td>1</td>
-                                        <td>2026-04-30</td>
-                                        <td>2026-05-02</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2</td>
-                                        <td>1</td>
-                                        <td>5</td>
-                                        <td>2026-06-02</td>
-                                        <td>2026-06-30</td>
-                                    </tr>
-                                    <tr>
-                                        <td>3</td>
-                                        <td>3</td>
-                                        <td>3</td>
-                                        <td>2026-09-15</td>
-                                        <td>2026-09-25</td>
-                                    </tr>
-                                    <tr>
-                                        <td>4</td>
-                                        <td>2</td>
-                                        <td>1</td>
-                                        <td>2026-10-15</td>
-                                        <td>2026-10-20</td>
-                                    </tr>
-                                    <tr style="background-color: #f0fdf4;">
-                                        <td>10</td>
-                                        <td>3</td>
-                                        <td>3</td>
-                                        <td>2026-05-10</td>
-                                        <td>2026-05-15</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
+                <div class="data-box" style="border-radius: 12px; border: 1px solid #e2e8f0; overflow-x: auto;">
+    <h3 style="margin: 0 0 0.8rem 0; color: #0f6b5f;">📋 Tabela: reservas (Dados Reais do SQLite)</h3>
+    <table class="data-table" style="min-width: 900px;">
+        <thead>
+            <tr>
+                <th>id</th>
+                <th>entrada_acomodacao</th>
+                <th>saida_acomodacao</th>
+                <th>numero_pessoas</th>
+                <th>observacao</th>
+                <th>status</th>
+                <th>hospede_id</th>
+                <th>tipo_de_quarto_id</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>1</td><td>2026-04-30</td><td>2026-05-02</td><td>2</td><td>Check-in com preferência por quarto silencioso.</td><td>0</td><td>2</td><td>1</td></tr>
+            <tr><td>2</td><td>2026-06-02</td><td>2026-06-30</td><td>1</td><td>Reserva para estadia longa.</td><td>0</td><td>1</td><td>5</td></tr>
+            <tr><td>3</td><td>2026-09-15</td><td>2026-09-25</td><td>2</td><td>Hóspedes solicitam cama de casal.</td><td>0</td><td>3</td><td>3</td></tr>
+            <tr><td>4</td><td>2026-10-15</td><td>2026-10-20</td><td>4</td><td>Reserva para viagem em família.</td><td>0</td><td>2</td><td>1</td></tr>
+        </tbody>
+    </table>
+</div>
             </div>
         </div>
 
@@ -778,7 +742,7 @@
                 <p class="event-excerpt"><strong>Disponibilidade:</strong> O hotel só pode confirmar uma nova reserva se houverem quartos vagos na categoria escolhida para o período solicitado.</p>
                 <a href="javascript:void(0)" onclick="openTableLightbox('tables-rn1')"
                     style="color: #0f6b5f; text-decoration: underline; font-weight: bold; font-size: 0.95rem; display: inline-block; margin-top: 0.5rem; margin-bottom: 0.5rem;">📊
-                    Visualizar Exemplo de Tabelas e API (Postman)</a>
+                    Visualizar Exemplo de Tabelas</a>
 
                 <div class="data-box" style="margin-top: 1rem; display: flex; flex-direction: column;">
                     
@@ -832,6 +796,14 @@
     }
 }</code></pre>
                     </div>
+                    <div style="margin-top: 1.5rem; background: #f8fafc; border-left: 4px solid #0f6b5f; padding: 1rem; border-radius: 4px; border: 1px solid #e2e8f0;">
+    <h4 style="margin: 0 0 0.5rem 0; color: #0f172a; font-size: 1rem;">⚙️ SQL Resultante (SQL tradicional)</h4>
+    <pre style="background: #ffffff; margin: 0; padding: 0.8rem; border: 1px solid #cbd5e1;"><code style="color: #0369a1; font-weight: 600;">SELECT COUNT(*) as quantidade 
+FROM reservas 
+WHERE tipo_de_quarto_id = 3 
+AND entrada_acomodacao < '2026-09-25' 
+AND saida_acomodacao > '2026-09-15';</code></pre>
+</div>
                 </div>
             </div>
         </div>
@@ -847,7 +819,7 @@
                 <p class="event-excerpt"><strong>Conflito de Datas:</strong> Um mesmo cliente não pode ter duas reservas diferentes marcadas para os mesmos dias (interseção de períodos para o mesmo hospede_id).</p>
                 <a href="javascript:void(0)" onclick="openTableLightbox('tables-rn2')"
                     style="color: #0f6b5f; text-decoration: underline; font-weight: bold; font-size: 0.95rem; display: inline-block; margin-top: 0.5rem; margin-bottom: 0.5rem;">📊
-                    Visualizar Exemplo de Tabelas e API (Postman)</a>
+                    Visualizar Exemplo de Tabelas</a>
 
                 <div class="data-box" style="margin-top: 1rem; display: flex; flex-direction: column;">
                     
@@ -891,6 +863,14 @@
     }
 }</code></pre>
                     </div>
+                    <div style="margin-top: 1.5rem; background: #f8fafc; border-left: 4px solid #0f6b5f; padding: 1rem; border-radius: 4px; border: 1px solid #e2e8f0;">
+    <h4 style="margin: 0 0 0.5rem 0; color: #0f172a; font-size: 1rem;">⚙️ SQL Resultante (SQL tradicional)</h4>
+    <pre style="background: #ffffff; margin: 0; padding: 0.8rem; border: 1px solid #cbd5e1;"><code style="color: #0369a1; font-weight: 600;">SELECT COUNT(*) as quantidade 
+FROM reservas 
+WHERE hospede_id = 2 
+AND entrada_acomodacao < '2026-05-02' 
+AND saida_acomodacao > '2026-04-30';</code></pre>
+</div>
                 </div>
             </div>
         </div>
@@ -906,7 +886,7 @@
                 <p class="event-excerpt"><strong>Capacidade Máxima:</strong> O número de pessoas da reserva não pode exceder a capacidade máxima predefinida do tipo de quarto (Utiliza consulta direta ORM <code>findByPk</code>).</p>
                 <a href="javascript:void(0)" onclick="openTableLightbox('tables-rn3')"
                     style="color: #0f6b5f; text-decoration: underline; font-weight: bold; font-size: 0.95rem; display: inline-block; margin-top: 0.5rem; margin-bottom: 0.5rem;">📊
-                    Visualizar Exemplo de Tabelas e API (Postman)</a>
+                    Visualizar Exemplo de Tabelas</a>
 
                 <div class="data-box" style="margin-top: 1rem; display: flex; flex-direction: column;">
                     
@@ -927,6 +907,12 @@
     }
 }</code></pre>
                     </div>
+                    <div style="margin-top: 1.5rem; background: #f8fafc; border-left: 4px solid #0f6b5f; padding: 1rem; border-radius: 4px; border: 1px solid #e2e8f0;">
+    <h4 style="margin: 0 0 0.5rem 0; color: #0f172a; font-size: 1rem;">⚙️ SQL Resultante (SQL tradicional)</h4>
+    <pre style="background: #ffffff; margin: 0; padding: 0.8rem; border: 1px solid #cbd5e1;"><code style="color: #0369a1; font-weight: 600;">SELECT id, nome, descricao, preco_diaria, capacidade_max, tipo_cama, tamanho 
+FROM tipos_de_quartos 
+WHERE id = 1;</code></pre>
+</div>
                 </div>
             </div>
         </div>
@@ -994,181 +980,113 @@ static montarDadosReservaParaValidacao(reservaAtual, dadosAtualizacao) {
     </template>
 
     <template id="tables-rn1">
-        <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">Tabelas e API: Regra de Negócio 1 (RN01 - Disponibilidade)</h2>
-        
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
-            <div class="data-box" style="border: 1px solid #cbd5e1; box-shadow: none;">
-                <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela: quartos</h3>
-                <table class="data-table" style="margin: 0; width: 100%;">
-                    <thead>
-                        <tr><th>id</th><th>numero</th><th>tipo_de_quarto_id</th></tr>
-                    </thead>
-                    <tbody>
-                        <tr><td>301</td><td>301</td><td>3 (Master)</td></tr>
-                    </tbody>
-                </table>
-            </div>
-            <div class="data-box" style="border: 1px solid #cbd5e1; box-shadow: none;">
-                <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela: reservas</h3>
-                <table class="data-table" style="margin: 0; width: 100%;">
-                    <thead>
-                        <tr><th>id</th><th>tipo_de_quarto_id</th><th>entrada</th><th>saida</th></tr>
-                    </thead>
-                    <tbody>
-                        <tr style="background-color: #fee2e2;">
-                            <td>10</td><td>3</td><td>2026-05-10</td><td>2026-05-15</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+    <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">RN01 - Disponibilidade</h2>
+    <div class="data-box" style="margin-bottom: 1.5rem; border: 1px solid #cbd5e1; box-shadow: none;">
+        <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela: quartos</h3>
+        <table class="data-table" style="margin: 0;">
+            <thead>
+                <tr><th>id</th><th>numero</th><th>andar</th><th>status_quarto</th><th>tipo_de_quarto_id</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>1</td><td>301</td><td>3</td><td>Disponivel</td><td>3</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none; overflow-x: auto;">
+        <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela: reservas</h3>
+        <table class="data-table" style="margin: 0; min-width: 800px;">
+            <thead>
+                <tr><th>id</th><th>entrada_acomodacao</th><th>saida_acomodacao</th><th>numero_pessoas</th><th>status</th><th>hospede_id</th><th>tipo_de_quarto_id</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>3</td><td>2026-09-15</td><td>2026-09-25</td><td>2</td><td>1</td><td>3</td><td>3</td></tr>
+                <tr style="background-color: #ecfdf5;"><td>11</td><td>2026-10-01</td><td>2026-10-05</td><td>2</td><td>0</td><td>3</td><td>3</td></tr>
+                <tr style="background-color: #fee2e2;"><td>12</td><td>2026-09-20</td><td>2026-09-30</td><td>2</td><td>0</td><td>3</td><td>3</td></tr>
+            </tbody>
+        </table>
+    </div>
+</template>
 
-        <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #0369a1; background: #f0f9ff; box-shadow: none;">
-            <h3 style="margin-top: 0; padding-top: 0; color: #0369a1;">🚀 Requisição via API (Postman) - Falha RN01</h3>
-            <pre style="background: #ffffff; border: 1px solid #bae6fd; margin: 0; font-size: 0.95rem;"><code>POST /reserva/
-{
-  "entradaAcomodacao": "2026-05-11",
-  "saidaAcomodacao": "2026-05-14",
-  "numeroPessoas": 3,
-  "observacao": "Reserva teste 2",
-  "hospedeId": 2, // Claudia Leite
-  "tipoDeQuartoId": 3 // Master
-}</code></pre>
-            <p style="margin-top: 0.8rem; margin-bottom: 0; font-size: 0.95rem; color: #b91c1c;"><em>* O hotel só possui 1 quarto Master. Como a hospede Ivete (reserva 10) já ocupa o quarto entre 10 e 15 de Maio, a quantidade de reservas conflitantes (1) não é menor que o número de quartos do tipo (1). O sistema lança a exceção de indisponibilidade para a requisição da Claudia Leite.</em></p>
-        </div>
-    </template>
+<template id="tables-rn2">
+    <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">RN02 - Conflito Datas</h2>
+    <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none; overflow-x: auto;">
+        <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela: reservas</h3>
+        <table class="data-table" style="margin: 0; min-width: 800px;">
+            <thead>
+                <tr><th>id</th><th>entrada_acomodacao</th><th>saida_acomodacao</th><th>numero_pessoas</th><th>status</th><th>hospede_id</th><th>tipo_de_quarto_id</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>1</td><td>2026-04-30</td><td>2026-05-02</td><td>2</td><td>1</td><td>2</td><td>1</td></tr>
+                <tr style="background-color: #ecfdf5;"><td>13</td><td>2026-05-03</td><td>2026-05-10</td><td>2</td><td>0</td><td>2</td><td>1</td></tr>
+                <tr style="background-color: #fee2e2;"><td>14</td><td>2026-05-01</td><td>2026-05-05</td><td>2</td><td>0</td><td>2</td><td>1</td></tr>
+            </tbody>
+        </table>
+    </div>
+</template>
 
-    <template id="tables-rn2">
-        <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">Tabelas e API: Regra de Negócio 2 (RN02 - Conflito Datas)</h2>
-        <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none;">
-            <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela: reservas</h3>
-            <table class="data-table" style="margin: 0; width: 100%;">
-                <thead>
-                    <tr><th>id</th><th>hospede_id</th><th>entrada_acomodacao</th><th>saida_acomodacao</th></tr>
-                </thead>
-                <tbody>
-                    <tr style="background-color: #fee2e2;">
-                        <td>10</td><td>3 (Ivete)</td><td>2026-05-10</td><td>2026-05-15</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #0369a1; background: #f0f9ff; box-shadow: none;">
-            <h3 style="margin-top: 0; padding-top: 0; color: #0369a1;">🚀 Requisição via API (Postman) - Falha RN02</h3>
-            <pre style="background: #ffffff; border: 1px solid #bae6fd; margin: 0; font-size: 0.95rem;"><code>POST /reserva/
-{
-  "entradaAcomodacao": "2026-05-11",
-  "saidaAcomodacao": "2026-05-18",
-  "numeroPessoas": 2,
-  "observacao": "Reserva teste 2",
-  "hospedeId": 3, // Ivete Sangalo
-  "tipoDeQuartoId": 1 // Standard
-}</code></pre>
-            <p style="margin-top: 0.8rem; margin-bottom: 0; font-size: 0.95rem; color: #b91c1c;"><em>* Ao enviar esta requisição, o sistema identifica que Ivete Sangalo (hospede_id = 3) já tem a reserva nº 10 no mesmo período. A interseção de datas acusa conflito e a regra bloqueia a operação.</em></p>
-        </div>
-    </template>
-
-    <template id="tables-rn3">
-        <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">Tabelas e API: Regra de Negócio 3 (RN04 - Capacidade)</h2>
-        <div class="data-box" style="margin-bottom: 1.5rem; border: 1px solid #cbd5e1; box-shadow: none;">
-            <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela: tipos_de_quartos</h3>
-            <table class="data-table" style="margin: 0; width: 100%;">
-                <thead>
-                    <tr><th>id</th><th>nome</th><th>capacidade_max</th></tr>
-                </thead>
-                <tbody>
-                    <tr style="background-color: #fee2e2;">
-                        <td>5</td><td>Suíte Master</td><td>4</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #0369a1; background: #f0f9ff; box-shadow: none;">
-            <h3 style="margin-top: 0; padding-top: 0; color: #0369a1;">🚀 Requisição via API (Postman) - Falha RN04</h3>
-            <pre style="background: #ffffff; border: 1px solid #bae6fd; margin: 0; font-size: 0.95rem;"><code>POST /reserva/
-{
-  "entradaAcomodacao": "2026-05-11",
-  "saidaAcomodacao": "2026-05-18",
-  "numeroPessoas": 6,
-  "observacao": "Reserva teste 2",
-  "hospedeId": 1, // Osvaldo Cruz
-  "tipoDeQuartoId": 5 // Suíte Master
-}</code></pre>
-            <p style="margin-top: 0.8rem; margin-bottom: 0; font-size: 0.95rem; color: #b91c1c;"><em>* Nesta requisição o Osvaldo Cruz tenta reservar a Suíte Master informando "numeroPessoas": 6. Como a tabela tipos_de_quartos limita a capacidade em 4 pessoas para o ID 5, o sistema lança o erro da RN04.</em></p>
-        </div>
-    </template>
+<template id="tables-rn3">
+    <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">RN04 - Capacidade</h2>
+    <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none;">
+        <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela: tipos_de_quartos</h3>
+        <table class="data-table" style="margin: 0; width: 100%;">
+            <thead>
+                <tr><th>id</th><th>nome</th><th>descricao</th><th>preco_diaria</th><th>capacidade_max</th><th>tipo_cama</th><th>tamanho</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>1</td><td>Standard</td><td>Quarto aconchegante...</td><td>180.0</td><td>2</td><td>1 Cama Casal</td><td>20.0</td></tr>
+                <tr><td>5</td><td>Suíte Master</td><td>Luxo total...</td><td>600.0</td><td>4</td><td>1 Super King</td><td>55.0</td></tr>
+            </tbody>
+        </table>
+    </div>
+</template>
 
     <template id="table-hospedes">
-        <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">Tabela de Apoio</h2>
-        <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none;">
-            <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela: hospedes</h3>
-            <table class="data-table" style="margin: 0; width: 100%;">
-                <thead>
-                    <tr>
-                        <th>id</th>
-                        <th>nome</th>
-                        <th>cpf_passaporte</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>1</td>
-                        <td>Osvaldo Cruz</td>
-                        <td>111.111.111-11</td>
-                    </tr>
-                    <tr>
-                        <td>2</td>
-                        <td>Claudia Leite</td>
-                        <td>222.222.222-22</td>
-                    </tr>
-                    <tr>
-                        <td>3</td>
-                        <td>Ivete Sangalo</td>
-                        <td>333.333.333-33</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </template>
+    <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">Tabela: hospedes</h2>
+    <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none; overflow-x: auto;">
+        <table class="data-table" style="margin: 0; min-width: 800px;">
+            <thead>
+                <tr>
+                    <th>id</th>
+                    <th>nome</th>
+                    <th>cpf_passaporte</th>
+                    <th>email</th>
+                    <th>telefone</th>
+                    <th>nascimento</th>
+                    <th>estado_id</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>1</td><td>Osvaldo Cruz</td><td>111.111.111-11</td><td>email1@gmail.com</td><td>(11) 11111-1111</td><td>2001-01-01</td><td>1</td></tr>
+                <tr><td>2</td><td>Claudia Leite</td><td>222.222.222-22</td><td>email2@gmail.com</td><td>(22) 22222-2222</td><td>2002-02-02</td><td>1</td></tr>
+                <tr><td>3</td><td>Ivete Sangalo</td><td>333.333.333-33</td><td>email3@gmail.com</td><td>(33) 33333-3333</td><td>2003-03-03</td><td>2</td></tr>
+            </tbody>
+        </table>
+    </div>
+</template>
 
-    <template id="table-tipo-quarto">
-        <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">Tabela de Apoio</h2>
-        <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none;">
-            <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela: tipos_de_quartos</h3>
-            <table class="data-table" style="margin: 0; width: 100%;">
-                <thead>
-                    <tr>
-                        <th>id</th>
-                        <th>nome</th>
-                        <th>preco_diaria</th>
-                        <th>capacidade_max</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>1</td>
-                        <td>Standard</td>
-                        <td>180.00</td>
-                        <td>2</td>
-                    </tr>
-                    <tr>
-                        <td>3</td>
-                        <td>Master</td>
-                        <td>350.00</td>
-                        <td>2</td>
-                    </tr>
-                    <tr>
-                        <td>5</td>
-                        <td>Suíte Master</td>
-                        <td>600.00</td>
-                        <td>4</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </template>
+<template id="table-tipo-quarto">
+    <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">Tabela: tipos_de_quartos</h2>
+    <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none; overflow-x: auto;">
+        <table class="data-table" style="margin: 0; min-width: 900px;">
+            <thead>
+                <tr>
+                    <th>id</th>
+                    <th>nome</th>
+                    <th>descricao</th>
+                    <th>preco_diaria</th>
+                    <th>capacidade_max</th>
+                    <th>tipo_cama</th>
+                    <th>tamanho</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>1</td><td>Standard</td><td>Quarto aconchegante...</td><td>180.0</td><td>2</td><td>1 Cama Casal</td><td>20.0</td></tr>
+                <tr><td>3</td><td>Master</td><td>Amplo espaço com área...</td><td>350.0</td><td>2</td><td>1 Casal King</td><td>30.0</td></tr>
+                <tr><td>5</td><td>Suíte Master</td><td>Luxo total...</td><td>600.0</td><td>4</td><td>1 Super King</td><td>55.0</td></tr>
+            </tbody>
+        </table>
+    </div>
+</template>
 
     <div class="code-lightbox" id="tableLightbox" onclick="closeTableLightbox()">
         <button class="lightbox-close" onclick="closeTableLightbox()">&times;</button>
