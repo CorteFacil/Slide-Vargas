@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Apresentação - Back-End (Casos de Uso) - Reserva</title>
+    <title>Apresentação - Back-End (Casos de Uso) - Reserva, Estadia e Limpeza</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
@@ -625,10 +625,15 @@
                 <div class="grid-layout">
                     <div class="col-left">
                         <div class="er-image-box"
-                            style="height: 100%; justify-content: flex-start; padding-top: 1.5rem;">
+                            style="height: 100%; justify-content: flex-start; padding-top: 1.5rem; overflow-y: auto;">
                             <h3 style="margin-bottom: 1rem;">🔄 Fluxo de Processamento</h3>
+                            <div style="width: 100%; font-size: 0.9rem; color: #475569; padding: 0 1rem; text-align: left; line-height: 1.5;">
+                                <p><strong>Ausência de Transações Explícitas:</strong></p>
+                                <p>Neste processo, <strong>não utilizamos Transações (Transactions)</strong>. Por quê?</p>
+                                <p>A criação de uma reserva é uma operação atômica simples: ela insere dados apenas na tabela <code>reservas</code>. As verificações de regras de negócio são apenas consultas de leitura (SELECT). Se a inserção final falhar, nenhuma outra tabela ficará num estado inconsistente, logo, o controle transacional automático (por query) do próprio banco de dados já é suficiente.</p>
+                            </div>
                             <img src="SWG-DiagramaDeClasses_01.png" alt="Fluxo de Transação" onclick="openLightbox(this.src)"
-                                onerror="this.src='https://via.placeholder.com/500x350?text=Inserir+Imagem+do+Fluxo+de+Reserva'" />
+                                onerror="this.src='https://via.placeholder.com/500x350?text=Inserir+Imagem+do+Fluxo+de+Reserva'" style="margin-top: 1rem; max-height: 180px;" />
                         </div>
                     </div>
                     <div class="col-right">
@@ -917,6 +922,564 @@ WHERE id = 1;</code></pre>
             </div>
         </div>
 
+        <!-- ========================================== -->
+        <!-- SEÇÃO: ESTADIA (SLIDES 8 AO 12)            -->
+        <!-- ========================================== -->
+
+        <div class="slide" data-slide="8">
+            <div class="slide-header">
+                <div class="title-group">
+                    <h1>Visão Geral do Processo <span class="badge-processo" style="background:#fef3c7; color:#b45309; border-color:#fde68a;">🏨 Processo: Estadia</span></h1>
+                </div>
+                <div class="slide-number">07</div>
+            </div>
+            <div class="slide-body">
+                <p class="event-excerpt"><strong>Detalhes da Estadia:</strong> Gerencia a efetivação do check-in e check-out de hóspedes, vinculando a reserva a um quarto físico do hotel e alterando o status deste quarto.</p>
+
+                <div class="subfunc-container" style="margin-bottom: 1.5rem; display: inline-flex; gap: 0.5rem; justify-content: center; width: 100%;">
+                    <span class="subfunc-label">Tabelas de Apoio:</span>
+                    <button class="subfunc-btn" onclick="openTableLightbox('table-quartos')">🔍 quartos</button>
+                    <button class="subfunc-btn" onclick="openTableLightbox('table-funcionarios')">🔍 funcionarios</button>
+                </div>
+
+                <div class="data-box" style="border-radius: 12px; border: 1px solid #e2e8f0; overflow-x: auto;">
+                    <h3 style="margin: 0 0 0.8rem 0; color: #0f6b5f;">📋 Tabela: estadias (Dados Reais do SQLite)</h3>
+                    <table class="data-table" style="min-width: 900px;">
+                        <thead>
+                            <tr>
+                                <th>id</th>
+                                <th>checkIn</th>
+                                <th>checkOut</th>
+                                <th>valor_total_estadia</th>
+                                <th>reserva_id</th>
+                                <th>funcionario_id</th>
+                                <th>quarto_id</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1</td><td>2026-05-01</td><td>2026-05-05</td><td>720.0</td><td>1</td><td>1</td><td>101</td></tr>
+                            <tr><td>2</td><td>2026-05-03</td><td>null</td><td>0.0</td><td>2</td><td>2</td><td>201</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-slide="9">
+            <div class="slide-header">
+                <div class="title-group">
+                    <h1>Fluxo de Check-in / Check-out <span class="badge-processo" style="background:#fef3c7; color:#b45309; border-color:#fde68a;">🏨 Processo: Estadia</span></h1>
+                </div>
+                <div class="slide-number">08</div>
+            </div>
+            <div class="slide-body">
+                <div class="grid-layout">
+                    <div class="col-left">
+                        <div class="er-image-box"
+                            style="height: 100%; justify-content: flex-start; padding-top: 1.5rem; overflow-y: auto;">
+                            <h3 style="margin-bottom: 1rem;">🔄 Fluxo de Transação</h3>
+                            <div style="width: 100%; font-size: 0.9rem; color: #475569; padding: 0 1rem; text-align: left; line-height: 1.5;">
+                                <p><strong>O Uso Obrigatório de Transações:</strong></p>
+                                <p>Diferente da reserva, a estadia faz uso explícito de <strong>Transações (Transaction)</strong> do Sequelize.</p>
+                                <p>A operação afeta mais de uma tabela. Ao fazer o Check-in, o sistema precisa:</p>
+                                <ol style="margin-top: 0.5rem; padding-left: 1.5rem;">
+                                    <li>Inserir a Estadia na tabela <code>estadias</code></li>
+                                    <li>Alterar o Status do Quarto na tabela <code>quartos</code></li>
+                                </ol>
+                                <p>A transação amarra os dois comandos: garante que ou <strong>tudo funciona (<span style="color:#047857; font-weight:bold;">commit</span>)</strong>, ou <strong>nada é salvo (<span style="color:#b91c1c; font-weight:bold;">rollback</span>)</strong>. O mesmo ocorre no Check-out.</p>
+                            </div>
+                            <img src="SWG-DiagramaDeClasses_01.png" alt="Fluxo de Transação" onclick="openLightbox(this.src)"
+                                onerror="this.src='https://via.placeholder.com/500x350?text=Inserir+Imagem+do+Fluxo+de+Estadia'" style="margin-top: 1rem; max-height: 180px;" />
+                        </div>
+                    </div>
+                    <div class="col-right">
+                        <div class="data-box" style="height: 100%; display: flex; flex-direction: column;">
+                            <h3 style="padding: 0 0 0.5rem; margin-bottom: 0;">💻 EstadiaService.js (Create / Update)</h3>
+                            
+                            <div class="code-container" style="flex-grow: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 0.5rem;">
+                                <button class="zoom-btn" onclick="openCodeLightbox('code-estadia-create')"
+                                    title="Ampliar Código (Tela Cheia)">🔍 Zoom Full</button>
+                                <pre id="code-estadia-create" style="flex-grow: 1; overflow-y: auto; margin: 0;"><code>static async create(req, res) {
+    const { checkIn, checkOut, valorTotalEstadia, reserva, funcionario, quarto } = req.body;
+    
+    <span class="code-highlight-tx-neutral">const t = await sequelize.transaction();</span>
+    
+    try {
+        <span class="code-highlight-rule-2">await EstadiaService.verificarCheckinAntecipado(t);</span>
+        
+        const quartoObj = await Quarto.findByPk(quarto.id);
+        if (quartoObj.status_quarto !== 'Disponivel') {
+            throw "O quarto informado não está disponível!";
+        }
+
+        const obj = await Estadia.create({ 
+            checkIn, 
+            checkOut, 
+            valorTotalEstadia, 
+            reservaId: reserva.id, 
+            funcionarioId: funcionario.id, 
+            quartoId: quarto.id 
+        }, { transaction: t });
+        
+        <span class="code-highlight-tx-success-light">await quartoObj.update({ status_quarto: 'Ocupado' }, { transaction: t });</span>
+        
+        <span class="code-highlight-tx-neutral">await t.commit();</span>
+        return await Estadia.findByPk(obj.id, { include: { all: true, nested: true } });
+    } catch (error){
+        <span class="code-highlight-rule-3">await t.rollback();</span>
+        throw "Erro ao realizar a estadia!";
+    }
+}
+
+static async update(req, res) {
+    const { id } = req.params;
+    const { checkOut } = req.body;
+    <span class="code-highlight-tx-neutral">const t = await sequelize.transaction();</span>
+    try {
+        const estadiaObj = await Estadia.findByPk(id);
+        if (!estadiaObj) {
+            throw "Estadia não encontrada!";
+        }
+        <span class="code-highlight-rule-3">await EstadiaService.verificarOrdensEmAndamento(estadiaObj.quartoId, t);</span>
+        
+        await estadiaObj.update({ checkOut }, { transaction: t });
+        const quartoObj = await Quarto.findByPk(
+            estadiaObj.quartoId
+        );
+        <span class="code-highlight-tx-success-light">await quartoObj.update({ status_quarto: 'Limpeza' }, { transaction: t });</span>
+        
+        <span class="code-highlight-tx-neutral">await t.commit();</span>
+        return await Estadia.findByPk(id, { include: { all: true, nested: true } });
+    } catch (error) {
+        <span class="code-highlight-rule-3">await t.rollback();</span>
+        throw error;
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-slide="10">
+            <div class="slide-header">
+                <div class="title-group">
+                    <h1>Regras de Negócio <span class="badge-processo" style="background:#fef3c7; color:#b45309; border-color:#fde68a;">🏨 Processo: Estadia</span></h1>
+                </div>
+                <div class="slide-number">09</div>
+            </div>
+            <div class="slide-body">
+                <div class="grid-layout">
+                    <div class="col-left">
+                        <div class="er-image-box"
+                            style="height: 100%; border: none; background: transparent; padding: 0; justify-content: flex-start;">
+                            <h3 style="margin-bottom: 1.5rem; text-align: left; width: 100%;">📌 Regras de Negócio</h3>
+                            <div class="rules-cards" style="flex-direction: column;">
+                                <div class="rule-card rule-card-2">
+                                    <div style="font-size: 2rem; margin-bottom: 0.2rem;">⏰</div>
+                                    Regra Antecipado (RN09)<br><span style="font-size: 0.9rem; font-weight: 500; color: #475569;">Máximo de 5 check-ins antes das 14h</span>
+                                </div>
+                                <div class="rule-card rule-card-3">
+                                    <div style="font-size: 2rem; margin-bottom: 0.2rem;">🧹</div>
+                                    Regra Check-out (RN10)<br><span style="font-size: 0.9rem; font-weight: 500; color: #475569;">Bloquear check-out se limpeza "Em Andamento"</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-right">
+                        <div class="data-box" style="height: 100%; display: flex; flex-direction: column;">
+                            <h3 style="padding: 0 0 0.5rem; margin-bottom: 0;">💻 EstadiaService (Overview)</h3>
+                            
+                            <div class="code-container" style="flex-grow: 1; margin-top: 0.5rem;">
+                                <button class="zoom-btn" onclick="openCodeLightbox('code-estadia-regras')"
+                                    title="Ampliar Código (Tela Cheia)">🔍 Zoom Full</button>
+                                <pre id="code-estadia-regras" style="height: 100%;"><code>// RN09 (No momento do Check-in)
+<span class="code-highlight-rule-2">await EstadiaService.verificarCheckinAntecipado(t);</span>
+
+
+// RN10 (No momento do Check-out / Update)
+<span class="code-highlight-rule-3">await EstadiaService.verificarOrdensEmAndamento(
+    estadiaObj.quartoId, 
+    t
+);</span></code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-slide="11">
+            <div class="slide-header">
+                <div class="title-group">
+                    <h1>Implementação da Regra (RN09) <span class="badge-processo" style="background:#fef3c7; color:#b45309; border-color:#fde68a;">🏨 Processo: Estadia</span></h1>
+                </div>
+                <div class="slide-number">10</div>
+            </div>
+            <div class="slide-body">
+                <p class="event-excerpt"><strong>Check-in Antecipado:</strong> Se a hora atual for menor que 14h, o sistema deve garantir que o limite máximo de 5 check-ins antecipados para o dia de hoje não seja ultrapassado.</p>
+                <a href="javascript:void(0)" onclick="openTableLightbox('tables-estadia-rn09')"
+                    style="color: #0f6b5f; text-decoration: underline; font-weight: bold; font-size: 0.95rem; display: inline-block; margin-top: 0.5rem; margin-bottom: 0.5rem;">📊
+                    Visualizar Exemplo de Tabelas</a>
+
+                <div class="data-box" style="margin-top: 1rem; display: flex; flex-direction: column;">
+                    
+                    <div class="code-container" style="flex-grow: 1;">
+                        <button class="zoom-btn" onclick="openCodeLightbox('code-rn09')" title="Ampliar Código (Tela Cheia)">🔍 Zoom Full</button>
+                        <pre id="code-rn09" style="height: 100%;"><code>static async verificarCheckinAntecipado(transaction) {
+    const agora = new Date();
+    const horaAtual = agora.getHours();
+    const dataAtual = agora.toISOString().split('T')[0];
+
+    if (horaAtual &lt; 14) {
+        const [resultado] = await <span class="code-highlight-rule-2">sequelize.query</span>(`
+            SELECT COUNT(*) AS total
+            FROM estadias
+            WHERE checkIn = :dataAtual
+        `, {
+            replacements: { dataAtual },
+            type: sequelize.QueryTypes.SELECT,
+            transaction
+        });
+
+        const totalCheckinsAntecipados = resultado.total;
+        if (totalCheckinsAntecipados >= 5) {
+            throw "Limite máximo de check-ins antecipados atingido para hoje!";
+        }
+    }
+}</code></pre>
+                    </div>
+                    <div style="margin-top: 1.5rem; background: #f8fafc; border-left: 4px solid #0f6b5f; padding: 1rem; border-radius: 4px; border: 1px solid #e2e8f0;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #0f172a; font-size: 1rem;">⚙️ SQL Resultante (SQL tradicional)</h4>
+                        <pre style="background: #ffffff; margin: 0; padding: 0.8rem; border: 1px solid #cbd5e1;"><code style="color: #0369a1; font-weight: 600;">SELECT COUNT(*) AS total 
+FROM estadias 
+WHERE checkIn = '2026-05-07';</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-slide="12">
+            <div class="slide-header">
+                <div class="title-group">
+                    <h1>Implementação da Regra (RN10) <span class="badge-processo" style="background:#fef3c7; color:#b45309; border-color:#fde68a;">🏨 Processo: Estadia</span></h1>
+                </div>
+                <div class="slide-number">11</div>
+            </div>
+            <div class="slide-body">
+                <p class="event-excerpt"><strong>Check-out Bloqueado:</strong> O sistema não permite que um check-out seja finalizado caso exista uma ordem de limpeza em "Andamento" para o mesmo quarto do hóspede.</p>
+                <a href="javascript:void(0)" onclick="openTableLightbox('tables-estadia-rn10')"
+                    style="color: #0f6b5f; text-decoration: underline; font-weight: bold; font-size: 0.95rem; display: inline-block; margin-top: 0.5rem; margin-bottom: 0.5rem;">📊
+                    Visualizar Exemplo de Tabelas</a>
+
+                <div class="data-box" style="margin-top: 1rem; display: flex; flex-direction: column;">
+                    
+                    <div class="code-container" style="flex-grow: 1;">
+                        <button class="zoom-btn" onclick="openCodeLightbox('code-rn10')" title="Ampliar Código (Tela Cheia)">🔍 Zoom Full</button>
+                        <pre id="code-rn10" style="height: 100%;"><code>static async verificarOrdensEmAndamento(quartoId, transaction) { 
+    const [resultado] = await <span class="code-highlight-rule-3">sequelize.query</span>(`
+        SELECT COUNT(*) AS total
+        FROM ordemlimpezas
+        WHERE quarto_id = :quartoId
+        AND status = 'Andamento'
+    `, {
+        replacements: { quartoId },
+        type: sequelize.QueryTypes.SELECT,
+        transaction
+    });
+
+    if (resultado.total > 0) {
+        throw "Não é possível realizar o check-out. Existe uma ordem de limpeza em andamento para este quarto!";
+    }
+}</code></pre>
+                    </div>
+                    <div style="margin-top: 1.5rem; background: #f8fafc; border-left: 4px solid #0f6b5f; padding: 1rem; border-radius: 4px; border: 1px solid #e2e8f0;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #0f172a; font-size: 1rem;">⚙️ SQL Resultante (SQL tradicional)</h4>
+                        <pre style="background: #ffffff; margin: 0; padding: 0.8rem; border: 1px solid #cbd5e1;"><code style="color: #0369a1; font-weight: 600;">SELECT COUNT(*) AS total 
+FROM ordemlimpezas 
+WHERE quarto_id = 201 
+AND status = 'Andamento';</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SEÇÃO: ORDEM LIMPEZA (SLIDES 13 AO 18)     -->
+        <!-- ========================================== -->
+
+        <div class="slide" data-slide="13">
+            <div class="slide-header">
+                <div class="title-group">
+                    <h1>Visão Geral do Processo <span class="badge-processo" style="background:#f3e8ff; color:#7e22ce; border-color:#e9d5ff;">🧹 Processo: Ordem Limpeza</span></h1>
+                </div>
+                <div class="slide-number">12</div>
+            </div>
+            <div class="slide-body">
+                <p class="event-excerpt"><strong>Ordem de Limpeza:</strong> Gerencia a delegação e o status de limpeza de um quarto, atribuindo a tarefa a um funcionário específico.</p>
+
+                <div class="subfunc-container" style="margin-bottom: 1.5rem; display: inline-flex; gap: 0.5rem; justify-content: center; width: 100%;">
+                    <span class="subfunc-label">Tabelas de Apoio:</span>
+                    <button class="subfunc-btn" onclick="openTableLightbox('table-funcionarios')">🔍 funcionarios</button>
+                    <button class="subfunc-btn" onclick="openTableLightbox('table-quartos')">🔍 quartos</button>
+                </div>
+
+                <div class="data-box" style="border-radius: 12px; border: 1px solid #e2e8f0; overflow-x: auto;">
+                    <h3 style="margin: 0 0 0.8rem 0; color: #0f6b5f;">📋 Tabela: ordemlimpezas (Dados Reais do SQLite)</h3>
+                    <table class="data-table" style="min-width: 900px;">
+                        <thead>
+                            <tr>
+                                <th>id</th>
+                                <th>status</th>
+                                <th>observacao</th>
+                                <th>inicio</th>
+                                <th>fim</th>
+                                <th>funcionario_id</th>
+                                <th>quarto_id</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>7</td><td>Concluido</td><td>Limpeza profunda após check-out...</td><td>2026-02-22 11:32:45</td><td>2026-02-22 13:32:25</td><td>1</td><td>101</td></tr>
+                            <tr><td>8</td><td>Andamento</td><td>Troca de enxoval.</td><td>2026-05-07 09:00:00</td><td>null</td><td>2</td><td>201</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-slide="14">
+            <div class="slide-header">
+                <div class="title-group">
+                    <h1>Fluxo de Delegação (Create) <span class="badge-processo" style="background:#f3e8ff; color:#7e22ce; border-color:#e9d5ff;">🧹 Processo: Ordem Limpeza</span></h1>
+                </div>
+                <div class="slide-number">13</div>
+            </div>
+            <div class="slide-body">
+                <div class="grid-layout">
+                    <div class="col-left">
+                        <div class="er-image-box"
+                            style="height: 100%; justify-content: flex-start; padding-top: 1.5rem; overflow-y: auto;">
+                            <h3 style="margin-bottom: 1rem;">🔄 Fluxo de Processamento</h3>
+                            <div style="width: 100%; font-size: 0.9rem; color: #475569; padding: 0 1rem; text-align: left; line-height: 1.5;">
+                                <p><strong>Verificações em Memória e Inserção Única:</strong></p>
+                                <p>Assim como na Reserva, a criação da Ordem de Limpeza <strong>não utiliza Transações (Transactions)</strong> explícitas na camada de serviço.</p>
+                                <p>O fluxo centraliza as restrições lendo o estado atual do banco através do ORM. Como a gravação da ordem insere dados estritamente em uma única tabela (<code>ordemlimpezas</code>), sem realizar atualizações concorrentes em outras tabelas (como <code>funcionarios</code>) na mesma operação, a integridade da requisição é garantida pela execução atômica simples da própria query SQL.</p>
+                            </div>
+                            <img src="SWG-DiagramaDeClasses_01.png" alt="Fluxo de Transação" onclick="openLightbox(this.src)"
+                                onerror="this.src='https://via.placeholder.com/500x350?text=Inserir+Imagem+do+Fluxo+de+Limpeza'" style="margin-top: 1rem; max-height: 180px;" />
+                        </div>
+                    </div>
+                    <div class="col-right">
+                        <div class="data-box" style="height: 100%; display: flex; flex-direction: column;">
+                            <h3 style="padding: 0 0 0.5rem; margin-bottom: 0;">💻 OrdemLimpezaService.js (Create)</h3>
+                            
+                            <div class="code-container" style="flex-grow: 1; margin-top: 0.5rem;">
+                                <button class="zoom-btn" onclick="openCodeLightbox('code-limpeza-create')"
+                                    title="Ampliar Código (Tela Cheia)">🔍 Zoom Full</button>
+                                <pre id="code-limpeza-create" style="height: 100%;"><code>static async create(req, res) {     
+    const { status, observacao, inicio, fim, funcionarioId, quartoId } = req.body;
+    
+    <span class="code-highlight-rule">if (await this.verificarRegrasDeNegocio(req)) {</span>
+        
+        const obj = <span class="code-highlight-tx-success-light">await OrdemLimpeza.create({
+            status, 
+            observacao, 
+            inicio, 
+            fim, 
+            funcionarioId: funcionarioId.id, 
+            quartoId: quartoId.id
+        });</span>
+
+        return await OrdemLimpeza.findByPk(obj.id, {
+            include: { all:true, nested: true}
+        });
+    }
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-slide="15">
+            <div class="slide-header">
+                <div class="title-group">
+                    <h1>Regras de Negócio <span class="badge-processo" style="background:#f3e8ff; color:#7e22ce; border-color:#e9d5ff;">🧹 Processo: Ordem Limpeza</span></h1>
+                </div>
+                <div class="slide-number">14</div>
+            </div>
+            <div class="slide-body">
+                <div class="grid-layout">
+                    <div class="col-left">
+                        <div class="er-image-box"
+                            style="height: 100%; border: none; background: transparent; padding: 0; justify-content: flex-start;">
+                            <h3 style="margin-bottom: 1.5rem; text-align: left; width: 100%;">📌 Regras de Negócio</h3>
+                            <div class="rules-cards" style="flex-direction: column;">
+                                <div class="rule-card rule-card-1">
+                                    <div style="font-size: 2rem; margin-bottom: 0.2rem;">🚫</div>
+                                    Regra 1<br><span style="font-size: 0.9rem; font-weight: 500; color: #475569;">Quarto já possui ordem em "Andamento"</span>
+                                </div>
+                                <div class="rule-card rule-card-2">
+                                    <div style="font-size: 2rem; margin-bottom: 0.2rem;">👷</div>
+                                    Regra 2<br><span style="font-size: 0.9rem; font-weight: 500; color: #475569;">Funcionário já possui ordem em "Andamento"</span>
+                                </div>
+                                <div class="rule-card rule-card-3">
+                                    <div style="font-size: 2rem; margin-bottom: 0.2rem;">🛏️</div>
+                                    Regra 3<br><span style="font-size: 0.9rem; font-weight: 500; color: #475569;">Quarto "Ocupado" não pode ser limpo</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-right">
+                        <div class="data-box" style="height: 100%; display: flex; flex-direction: column;">
+                            <h3 style="padding: 0 0 0.5rem; margin-bottom: 0;">💻 verificarRegrasDeNegocio()</h3>
+                            <p style="font-size: 0.85rem; margin-top:0; color:#475569;">Nesta implementação, as listas do banco são percorridas em memória no backend.</p>
+                            
+                            <div class="code-container" style="flex-grow: 1; margin-top: 0.5rem;">
+                                <button class="zoom-btn" onclick="openCodeLightbox('code-limpeza-regras-overview')"
+                                    title="Ampliar Código (Tela Cheia)">🔍 Zoom Full</button>
+                                <pre id="code-limpeza-regras-overview" style="height: 100%;"><code>// 1. Carregamento prévio via ORM:
+const quarto = QuartoService.findByPk(quartoId);
+const funcionario = FuncionarioService.findByPk(funcionarioId);
+
+<span class="code-highlight-rule-1">// Regra 1: Validar ordemAndamento do Quarto</span>
+
+<span class="code-highlight-rule-2">// Regra 2: Validar ordemFuncionarioOcupado</span>
+
+<span class="code-highlight-rule-3">// Regra 3: Validar quartoNaoLimpar (Ocupado)</span>
+</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-slide="16">
+            <div class="slide-header">
+                <div class="title-group">
+                    <h1>Implementação da Regra 1 <span class="badge-processo" style="background:#f3e8ff; color:#7e22ce; border-color:#e9d5ff;">🧹 Processo: Ordem Limpeza</span></h1>
+                </div>
+                <div class="slide-number">15</div>
+            </div>
+            <div class="slide-body">
+                <p class="event-excerpt"><strong>Quarto já em Limpeza:</strong> O sistema não deverá permitir abrir uma ordem se o Quarto já tiver uma ordem de limpeza não concluída.</p>
+                <a href="javascript:void(0)" onclick="openTableLightbox('tables-limpeza-r1')"
+                    style="color: #0f6b5f; text-decoration: underline; font-weight: bold; font-size: 0.95rem; display: inline-block; margin-top: 0.5rem; margin-bottom: 0.5rem;">📊
+                    Visualizar Exemplo de Tabelas</a>
+
+                <div class="data-box" style="margin-top: 1rem; display: flex; flex-direction: column;">
+                    <div class="code-container" style="flex-grow: 1;">
+                        <button class="zoom-btn" onclick="openCodeLightbox('code-limpeza-r1')" title="Ampliar Código (Tela Cheia)">🔍 Zoom Full</button>
+                        <pre id="code-limpeza-r1" style="height: 100%;"><code>// Regra 1: O sistema não deverá permitir abrir uma ordem se o Quarto
+// já estiver uma outra ordem de limpeza não concluída.
+
+const ordemQuarto = OrdemLimpeza.findByQuarto(quarto);
+let ordemAndamento = false;
+
+for (let ordemlimpeza of ordemQuarto) {
+    if (<span class="code-highlight-rule-1">ordemlimpeza.status == "Andamento"</span>) {
+        ordemAndamento = true;
+    }
+}
+
+if (ordemAndamento) {
+    throw 'Existe uma outra Ordem de Limpeza em andamento nesse quarto no momento';
+}</code></pre>
+                    </div>
+                    <div style="margin-top: 1.5rem; background: #f8fafc; border-left: 4px solid #0f6b5f; padding: 1rem; border-radius: 4px; border: 1px solid #e2e8f0;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #0f172a; font-size: 1rem;">⚙️ SQL Resultante (ORM Busca e JS Valida)</h4>
+                        <pre style="background: #ffffff; margin: 0; padding: 0.8rem; border: 1px solid #cbd5e1;"><code style="color: #0369a1; font-weight: 600;">SELECT * FROM ordemlimpezas WHERE quarto_id = 201;
+-- * Em seguida, o laço de repetição no Javascript valida o "Andamento".</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-slide="17">
+            <div class="slide-header">
+                <div class="title-group">
+                    <h1>Implementação da Regra 2 <span class="badge-processo" style="background:#f3e8ff; color:#7e22ce; border-color:#e9d5ff;">🧹 Processo: Ordem Limpeza</span></h1>
+                </div>
+                <div class="slide-number">16</div>
+            </div>
+            <div class="slide-body">
+                <p class="event-excerpt"><strong>Funcionário Ocupado:</strong> O sistema não deverá permitir abrir uma ordem de limpeza caso o funcionário esteja fazendo uma outra ordem de limpeza.</p>
+                <a href="javascript:void(0)" onclick="openTableLightbox('tables-limpeza-r2')"
+                    style="color: #0f6b5f; text-decoration: underline; font-weight: bold; font-size: 0.95rem; display: inline-block; margin-top: 0.5rem; margin-bottom: 0.5rem;">📊
+                    Visualizar Exemplo de Tabelas</a>
+
+                <div class="data-box" style="margin-top: 1rem; display: flex; flex-direction: column;">
+                    <div class="code-container" style="flex-grow: 1;">
+                        <button class="zoom-btn" onclick="openCodeLightbox('code-limpeza-r2')" title="Ampliar Código (Tela Cheia)">🔍 Zoom Full</button>
+                        <pre id="code-limpeza-r2" style="height: 100%;"><code>// Regra 2: O sistema não deverá permitir abrir ordem caso funcionário 
+// esteja fazendo uma outra ordem de limpeza
+
+const ordemFuncionario = OrdemLimpeza.findByFuncionario(funcionario);
+let ordemFuncionarioOcupados = false;
+
+for (let ordemlimpeza of ordemFuncionario) {
+    if (<span class="code-highlight-rule-2">ordemlimpeza.status == "Andamento"</span>) {
+        ordemFuncionarioOcupados = true;
+    }
+}
+if (status == "Não Concluido") {
+    ordemFuncionarioOcupados = true;
+}
+
+if (ordemFuncionarioOcupados) {
+    throw 'Funcionário está ocupado em outra ordem de limpeza';
+}</code></pre>
+                    </div>
+                    <div style="margin-top: 1.5rem; background: #f8fafc; border-left: 4px solid #0f6b5f; padding: 1rem; border-radius: 4px; border: 1px solid #e2e8f0;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #0f172a; font-size: 1rem;">⚙️ SQL Resultante (ORM Busca e JS Valida)</h4>
+                        <pre style="background: #ffffff; margin: 0; padding: 0.8rem; border: 1px solid #cbd5e1;"><code style="color: #0369a1; font-weight: 600;">SELECT * FROM ordemlimpezas WHERE funcionario_id = 2;
+-- * Em seguida, o laço de repetição no Javascript valida se há ordem em "Andamento".</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide" data-slide="18">
+            <div class="slide-header">
+                <div class="title-group">
+                    <h1>Implementação da Regra 3 <span class="badge-processo" style="background:#f3e8ff; color:#7e22ce; border-color:#e9d5ff;">🧹 Processo: Ordem Limpeza</span></h1>
+                </div>
+                <div class="slide-number">17</div>
+            </div>
+            <div class="slide-body">
+                <p class="event-excerpt"><strong>Quarto Ocupado:</strong> O quarto que estiver com a classificação “Ocupado” (com hóspede atual) não pode ser escolhido para ordem de limpeza padrão.</p>
+                <a href="javascript:void(0)" onclick="openTableLightbox('tables-limpeza-r3')"
+                    style="color: #0f6b5f; text-decoration: underline; font-weight: bold; font-size: 0.95rem; display: inline-block; margin-top: 0.5rem; margin-bottom: 0.5rem;">📊
+                    Visualizar Exemplo de Tabelas</a>
+
+                <div class="data-box" style="margin-top: 1rem; display: flex; flex-direction: column;">
+                    <div class="code-container" style="flex-grow: 1;">
+                        <button class="zoom-btn" onclick="openCodeLightbox('code-limpeza-r3')" title="Ampliar Código (Tela Cheia)">🔍 Zoom Full</button>
+                        <pre id="code-limpeza-r3" style="height: 100%;"><code>// Regra 3: O quarto que estiver com a classificação “Ocupado” 
+// deve não pode ser escolhido entre os quartos disponíveis.
+
+let quartoNaoLimpar = false;
+
+if (<span class="code-highlight-rule-3">quarto.status_quarto == 'Ocupado'</span>) {
+    quartoNaoLimpar = true;
+} 
+
+if (quartoNaoLimpar) {
+    throw 'Quarto está ocupado, não é possível fazer uma ordem de limpeza';
+}</code></pre>
+                    </div>
+                    <div style="margin-top: 1.5rem; background: #f8fafc; border-left: 4px solid #0f6b5f; padding: 1rem; border-radius: 4px; border: 1px solid #e2e8f0;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: #0f172a; font-size: 1rem;">⚙️ SQL Resultante (ORM Busca e JS Valida)</h4>
+                        <pre style="background: #ffffff; margin: 0; padding: 0.8rem; border: 1px solid #cbd5e1;"><code style="color: #0369a1; font-weight: 600;">SELECT * FROM quartos WHERE id = 201;
+-- * Em seguida o Javascript verifica no Objeto retornado: status_quarto == 'Ocupado'</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <div class="lightbox" id="lightbox" onclick="closeLightbox()">
@@ -980,65 +1543,88 @@ static montarDadosReservaParaValidacao(reservaAtual, dadosAtualizacao) {
     </template>
 
     <template id="tables-rn1">
-    <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">RN01 - Disponibilidade</h2>
-    <div class="data-box" style="margin-bottom: 1.5rem; border: 1px solid #cbd5e1; box-shadow: none;">
-        <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela: quartos</h3>
-        <table class="data-table" style="margin: 0;">
-            <thead>
-                <tr><th>id</th><th>numero</th><th>andar</th><th>status_quarto</th><th>tipo_de_quarto_id</th></tr>
-            </thead>
-            <tbody>
-                <tr><td>1</td><td>301</td><td>3</td><td>Disponivel</td><td>3</td></tr>
-            </tbody>
-        </table>
-    </div>
-    <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none; overflow-x: auto;">
-        <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela: reservas</h3>
-        <table class="data-table" style="margin: 0; min-width: 800px;">
-            <thead>
-                <tr><th>id</th><th>entrada_acomodacao</th><th>saida_acomodacao</th><th>numero_pessoas</th><th>status</th><th>hospede_id</th><th>tipo_de_quarto_id</th></tr>
-            </thead>
-            <tbody>
-                <tr><td>3</td><td>2026-09-15</td><td>2026-09-25</td><td>2</td><td>1</td><td>3</td><td>3</td></tr>
-                <tr style="background-color: #ecfdf5;"><td>11</td><td>2026-10-01</td><td>2026-10-05</td><td>2</td><td>0</td><td>3</td><td>3</td></tr>
-                <tr style="background-color: #fee2e2;"><td>12</td><td>2026-09-20</td><td>2026-09-30</td><td>2</td><td>0</td><td>3</td><td>3</td></tr>
-            </tbody>
-        </table>
-    </div>
-</template>
+        <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">RN01 - Disponibilidade</h2>
+        <div class="data-box" style="margin-bottom: 1.5rem; border: 1px solid #cbd5e1; box-shadow: none; overflow-x: auto;">
+            <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela de Relação: quartos (Apenas 1 do Tipo 3 cadastrado)</h3>
+            <table class="data-table" style="margin: 0; min-width: 600px;">
+                <thead>
+                    <tr><th>id</th><th>numero</th><th>andar</th><th>status_quarto</th><th>tipo_de_quarto_id</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>1</td><td>301</td><td>3</td><td>Disponivel</td><td>3</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none; overflow-x: auto;">
+            <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela de Inserção: reservas (Simulação de Operações)</h3>
+            <table class="data-table" style="margin: 0; min-width: 1100px;">
+                <thead>
+                    <tr>
+                        <th>id</th><th>entrada_acomodacao</th><th>saida_acomodacao</th><th>numero_pessoas</th>
+                        <th>observacao</th><th>status</th><th>hospede_id</th><th>tipo_de_quarto_id</th><th>Resultado Operação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>3</td><td>2026-09-15</td><td>2026-09-25</td><td>2</td><td>Hóspedes solicitam cama de casal.</td><td>0</td><td>3</td><td>3</td><td>Registro Existente</td></tr>
+                    <tr style="background-color: #fee2e2;"><td>15</td><td>2026-09-20</td><td>2026-09-30</td><td>2</td><td>Reserva viagem trabalho.</td><td>0</td><td>4</td><td>3</td><td>❌ Falha: Sem quartos vagos na data.</td></tr>
+                    <tr style="background-color: #ecfdf5;"><td>16</td><td>2026-10-01</td><td>2026-10-05</td><td>2</td><td>Reserva viagem trabalho.</td><td>0</td><td>4</td><td>3</td><td>✅ Sucesso: Quarto 301 disponível.</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top:1rem; font-size: 0.9rem; color: #b91c1c;"><strong>⚠️ Bloqueio por Indisponibilidade:</strong> Como só existe 1 quarto do tipo 3 cadastrado no sistema, a inserção da reserva ID 15 falha, pois as datas tentam sobrepor o período da reserva ID 3. Já a reserva ID 16 obtém sucesso por ocorrer em período livre.</p>
+        </div>
+    </template>
 
-<template id="tables-rn2">
-    <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">RN02 - Conflito Datas</h2>
-    <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none; overflow-x: auto;">
-        <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela: reservas</h3>
-        <table class="data-table" style="margin: 0; min-width: 800px;">
-            <thead>
-                <tr><th>id</th><th>entrada_acomodacao</th><th>saida_acomodacao</th><th>numero_pessoas</th><th>status</th><th>hospede_id</th><th>tipo_de_quarto_id</th></tr>
-            </thead>
-            <tbody>
-                <tr><td>1</td><td>2026-04-30</td><td>2026-05-02</td><td>2</td><td>1</td><td>2</td><td>1</td></tr>
-                <tr style="background-color: #ecfdf5;"><td>13</td><td>2026-05-03</td><td>2026-05-10</td><td>2</td><td>0</td><td>2</td><td>1</td></tr>
-                <tr style="background-color: #fee2e2;"><td>14</td><td>2026-05-01</td><td>2026-05-05</td><td>2</td><td>0</td><td>2</td><td>1</td></tr>
-            </tbody>
-        </table>
-    </div>
-</template>
+    <template id="tables-rn2">
+        <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">RN02 - Conflito Datas</h2>
+        <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none; overflow-x: auto;">
+            <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela de Inserção / Relação: reservas (Filtro por hospede_id = 2)</h3>
+            <table class="data-table" style="margin: 0; min-width: 1100px;">
+                <thead>
+                    <tr>
+                        <th>id</th><th>entrada_acomodacao</th><th>saida_acomodacao</th><th>numero_pessoas</th>
+                        <th>observacao</th><th>status</th><th>hospede_id</th><th>tipo_de_quarto_id</th><th>Resultado Operação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>1</td><td>2026-04-30</td><td>2026-05-02</td><td>2</td><td>Check-in quarto silencioso.</td><td>0</td><td>2</td><td>1</td><td>Registro Existente</td></tr>
+                    <tr style="background-color: #fee2e2;"><td>17</td><td>2026-05-01</td><td>2026-05-05</td><td>1</td><td>Estadia a negócios.</td><td>0</td><td>2</td><td>5</td><td>❌ Falha: Conflito de datas no cadastro.</td></tr>
+                    <tr style="background-color: #ecfdf5;"><td>18</td><td>2026-05-03</td><td>2026-05-10</td><td>2</td><td>Férias em família.</td><td>0</td><td>2</td><td>1</td><td>✅ Sucesso: Não conflita com a ID 1.</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top:1rem; font-size: 0.9rem; color: #b91c1c;"><strong>⚠️ Conflito de Cliente:</strong> O hóspede de ID 2 já possui a reserva ID 1 registrada até o dia 02/05. O sistema impede a operação da reserva ID 17 porque a data de entrada (01/05) se sobrepõe, independentemente de ser um outro tipo de quarto.</p>
+        </div>
+    </template>
 
-<template id="tables-rn3">
-    <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">RN04 - Capacidade</h2>
-    <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none;">
-        <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela: tipos_de_quartos</h3>
-        <table class="data-table" style="margin: 0; width: 100%;">
-            <thead>
-                <tr><th>id</th><th>nome</th><th>descricao</th><th>preco_diaria</th><th>capacidade_max</th><th>tipo_cama</th><th>tamanho</th></tr>
-            </thead>
-            <tbody>
-                <tr><td>1</td><td>Standard</td><td>Quarto aconchegante...</td><td>180.0</td><td>2</td><td>1 Cama Casal</td><td>20.0</td></tr>
-                <tr><td>5</td><td>Suíte Master</td><td>Luxo total...</td><td>600.0</td><td>4</td><td>1 Super King</td><td>55.0</td></tr>
-            </tbody>
-        </table>
-    </div>
-</template>
+    <template id="tables-rn3">
+        <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">RN04 - Capacidade</h2>
+        <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none; overflow-x: auto;">
+            <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela de Relação: tipos_de_quartos</h3>
+            <table class="data-table" style="margin: 0; min-width: 900px;">
+                <thead>
+                    <tr><th>id</th><th>nome</th><th>descricao</th><th>preco_diaria</th><th>capacidade_max</th><th>tipo_cama</th><th>tamanho</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>1</td><td>Standard</td><td>Quarto aconchegante para casal...</td><td>180.0</td><td>2</td><td>1 Cama Casal</td><td>20.0</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none; overflow-x: auto;">
+            <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela de Inserção: reservas (Simulação de Operações)</h3>
+            <table class="data-table" style="margin: 0; min-width: 1100px;">
+                <thead>
+                    <tr>
+                        <th>id</th><th>entrada_acomodacao</th><th>saida_acomodacao</th><th>numero_pessoas</th>
+                        <th>observacao</th><th>status</th><th>hospede_id</th><th>tipo_de_quarto_id</th><th>Resultado Operação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="background-color: #fee2e2;"><td>19</td><td>2026-11-01</td><td>2026-11-10</td><td>3</td><td>Viagem em grupo de amigos.</td><td>0</td><td>3</td><td>1</td><td>❌ Falha: Excede capacidade máxima (2).</td></tr>
+                    <tr style="background-color: #ecfdf5;"><td>20</td><td>2026-11-01</td><td>2026-11-10</td><td>2</td><td>Viagem em casal.</td><td>0</td><td>3</td><td>1</td><td>✅ Sucesso: Dentro do limite do quarto.</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top:1rem; font-size: 0.9rem; color: #b91c1c;"><strong>⚠️ Limite Excedido:</strong> A validação consulta em tempo real a coluna `capacidade_max` na tabela `tipos_de_quartos`. A operação de ID 19 é rejeitada no fluxo pois tenta acomodar 3 pessoas em um quarto que suporta apenas 2.</p>
+        </div>
+    </template>
 
     <template id="table-hospedes">
     <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">Tabela: hospedes</h2>
@@ -1088,6 +1674,125 @@ static montarDadosReservaParaValidacao(reservaAtual, dadosAtualizacao) {
     </div>
 </template>
 
+    <template id="tables-estadia-rn09">
+        <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">RN09 - Check-ins Antecipados Hoje</h2>
+        <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none;">
+            <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela: estadias (Filtro por Data Atual = '2026-05-07')</h3>
+            <table class="data-table" style="margin: 0; width: 100%;">
+                <thead>
+                    <tr><th>id</th><th>checkIn</th><th>quarto_id</th><th>funcionario_id</th></tr>
+                </thead>
+                <tbody>
+                    <tr style="background-color: #fee2e2;"><td>23</td><td>2026-05-07</td><td>101</td><td>1</td></tr>
+                    <tr style="background-color: #fee2e2;"><td>24</td><td>2026-05-07</td><td>102</td><td>1</td></tr>
+                    <tr style="background-color: #fee2e2;"><td>25</td><td>2026-05-07</td><td>103</td><td>2</td></tr>
+                    <tr style="background-color: #fee2e2;"><td>26</td><td>2026-05-07</td><td>104</td><td>2</td></tr>
+                    <tr style="background-color: #fee2e2;"><td>27</td><td>2026-05-07</td><td>201</td><td>1</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top:1rem; font-size: 0.9rem; color: #b91c1c;"><strong>⚠️ 5 Registros encontrados:</strong> A próxima tentativa de check-in (se for antes das 14h) será recusada pelo sistema.</p>
+        </div>
+    </template>
+
+    <template id="tables-estadia-rn10">
+        <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">RN10 - Bloqueio de Check-out</h2>
+        <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none;">
+            <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela: ordemlimpezas (Para o Quarto 201)</h3>
+            <table class="data-table" style="margin: 0; width: 100%;">
+                <thead>
+                    <tr><th>id</th><th>status</th><th>observacao</th><th>inicio</th><th>quarto_id</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>5</td><td>Concluido</td><td>Limpeza pré-estadia.</td><td>2026-05-01 10:00:00</td><td>201</td></tr>
+                    <tr style="background-color: #fef9c3;"><td>8</td><td>Andamento</td><td>Limpeza diária solicitada pelo hóspede.</td><td>2026-05-07 09:00:00</td><td>201</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top:1rem; font-size: 0.9rem; color: #a16207;"><strong>⚠️ Status 'Andamento' detectado:</strong> Check-out não pode prosseguir até que a ordem #8 seja finalizada.</p>
+        </div>
+    </template>
+
+    <template id="tables-limpeza-r1">
+        <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">Regra 1 - Quarto em Limpeza Simultânea</h2>
+        <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none;">
+            <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela: ordemlimpezas (Buscando Quarto 201)</h3>
+            <table class="data-table" style="margin: 0; width: 100%;">
+                <thead>
+                    <tr><th>id</th><th>status</th><th>funcionario_id</th><th>quarto_id</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>3</td><td>Concluido</td><td>1</td><td>201</td></tr>
+                    <tr style="background-color: #fee2e2;"><td>8</td><td>Andamento</td><td>2</td><td>201</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top:1rem; font-size: 0.9rem; color: #b91c1c;"><strong>⚠️ Status 'Andamento' detectado no Quarto:</strong> A ordem #8 já está em andamento para o quarto 201, impedindo a criação de uma nova ordem simultânea para este mesmo quarto.</p>
+        </div>
+    </template>
+
+    <template id="tables-limpeza-r2">
+        <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">Regra 2 - Funcionário Ocupado</h2>
+        <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none;">
+            <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela: ordemlimpezas (Buscando Funcionário ID 2)</h3>
+            <table class="data-table" style="margin: 0; width: 100%;">
+                <thead>
+                    <tr><th>id</th><th>status</th><th>funcionario_id</th><th>quarto_id</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>6</td><td>Concluido</td><td>2</td><td>105</td></tr>
+                    <tr style="background-color: #fee2e2;"><td>8</td><td>Andamento</td><td>2</td><td>201</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top:1rem; font-size: 0.9rem; color: #b91c1c;"><strong>⚠️ Funcionário Indisponível:</strong> O funcionário (ID 2) já possui a ordem #8 em andamento. Ele precisa concluir a tarefa atual antes de assumir uma nova limpeza.</p>
+        </div>
+    </template>
+
+    <template id="tables-limpeza-r3">
+        <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">Regra 3 - Quarto Ocupado</h2>
+        <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none;">
+            <h3 style="margin-top: 0; padding-top: 0; color: #334155;">📋 Tabela: quartos (Verificando status)</h3>
+            <table class="data-table" style="margin: 0; width: 100%;">
+                <thead>
+                    <tr><th>id</th><th>numero</th><th>andar</th><th>status_quarto</th><th>tipo_de_quarto_id</th></tr>
+                </thead>
+                <tbody>
+                    <tr style="background-color: #fee2e2;"><td>201</td><td>201</td><td>2</td><td>Ocupado</td><td>3</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top:1rem; font-size: 0.9rem; color: #b91c1c;"><strong>⚠️ Quarto Inelegível:</strong> O quarto 201 possui um hóspede no momento (status_quarto = 'Ocupado'). Uma ordem de limpeza completa não pode ser delegada neste estado.</p>
+        </div>
+    </template>
+
+    <template id="table-quartos">
+        <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">Tabela: quartos</h2>
+        <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none; overflow-x: auto;">
+            <table class="data-table" style="margin: 0; min-width: 600px;">
+                <thead>
+                    <tr><th>id</th><th>numero</th><th>andar</th><th>status_quarto</th><th>tipo_de_quarto_id</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>101</td><td>101</td><td>1</td><td>Disponivel</td><td>1</td></tr>
+                    <tr><td>201</td><td>201</td><td>2</td><td>Ocupado</td><td>3</td></tr>
+                    <tr><td>302</td><td>302</td><td>3</td><td>Limpeza</td><td>1</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </template>
+
+    <template id="table-funcionarios">
+        <h2 style="color: #0f172a; margin-top: 0; margin-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem;">Tabela: funcionarios</h2>
+        <div class="data-box" style="margin-bottom: 1rem; border: 1px solid #cbd5e1; box-shadow: none; overflow-x: auto;">
+            <table class="data-table" style="margin: 0; min-width: 700px;">
+                <thead>
+                    <tr><th>id</th><th>nome</th><th>cpf</th><th>cidade</th><th>telefone</th><th>login</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>1</td><td>João Batista</td><td>333.333.333-33</td><td>Cachoeiro de Itapemirim</td><td>(11) 1111-1111</td><td>func1</td></tr>
+                    <tr><td>2</td><td>José Arantes</td><td>444.444.444-44</td><td>Guarapari</td><td>(22) 2222-2222</td><td>func2</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </template>
+
+
     <div class="code-lightbox" id="tableLightbox" onclick="closeTableLightbox()">
         <button class="lightbox-close" onclick="closeTableLightbox()">&times;</button>
         <div class="table-lightbox-content" id="tableLightboxContent" onclick="event.stopPropagation()"
@@ -1097,7 +1802,7 @@ static montarDadosReservaParaValidacao(reservaAtual, dadosAtualizacao) {
 
     <div class="nav-bar">
         <button id="btnPrev" onclick="changeSlide(-1)">◀ Anterior</button>
-        <span class="nav-indicator" id="navIndicator">1 / 7</span>
+        <span class="nav-indicator" id="navIndicator">1 / 18</span>
         <button id="btnNext" onclick="changeSlide(1)">Próximo ▶</button>
     </div>
 
